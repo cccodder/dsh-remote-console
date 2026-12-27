@@ -8,6 +8,43 @@ extension points, so a DSH minor release may need a plugin release.
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-27
+
+### Fixed
+
+- **命令结束标记（完成检测）修复——不再只能等到超时**：
+  - 远端 `PROMPT_COMMAND` 发出的 OSC 结束标记被切在两个 PTY chunk 之间时，原扫描会把它整个丢掉，
+    `remote_run` 收不到结束事件，只能等 `timeout_ms` 到了才返回。现在跨块的标记会在下一块补齐
+    （15 字节标记任意位置切开都能识别）。
+  - 多行命令会被交互 shell 逐行执行、每行结束各发一个标记，原逻辑在第一行结束时就返回 `done`，
+    后续行仍在终端里继续跑、还会打乱下一次命令的归属。现在多行命令包成 `{ ... }` 一个复合命令，
+    整段结束才返回，回显整块跳过；单行命令的输入与显示不变。
+  - OSC 校准失败时，`doEnsureFraming` 在尝试前就把 `framing` 设成了 `sentinel`，导致 `__dsh`
+    函数框架兜底永远走不到、只能落到 inline；现在按 `osc → __dsh 函数 → inline` 正常回退。
+  - inline 兜底的尾标记原先与命令拼在同一行，命令里的 `#` 注释会把尾标记一起注释掉、只能超时
+    （如 `echo HI # note`）。现在开始/结束标记与 `{ ... }` 命令块各占一行。
+  - 远端 `PROMPT_COMMAND` 钩子被覆盖或丢失后（`source ~/.bashrc`、嵌套 shell 等），之后每条命令
+    都只能等到超时。现在 `remote_run` 超时且屏幕已回到提示符时，会如实说明「没有收到 shell
+    结束标记」并重置探测，下一条命令自动重装钩子。
+
+### Changed
+
+- **对齐 DSH 0.3.0**：`engines.dsh` 从 `>=0.2.1-rc.2 <0.3.0-0` 放宽为 `>=0.2.1-rc.2 <0.4.0-0`
+  （0.3.0-rc.* 之前会被 `incompatible-version` 直接拒装）；peer 依赖同步——`cordis`
+  `>=4.0.5 <5.0.0`、`dsh-home-paths` / `dsh-tools` `>=0.2.1-rc.2 <0.4.0-0`。
+  CI / release workflow 固定的 DSH 版本改为 `0.3.0-rc.5`（schemastery `3.20.1`）；README 徽章、
+  `docs/compat.md`、`docs/verify-e2e.md`、`docs/usage.md` 同步。
+- 已在真实 DSH `0.3.0-rc.5`（Linux，Node 24.24.0）安装里装载验证：`apply → spawnTerminal/shells/retain
+  wrapped → tools registered → routing section registered`，面板状态路由 200、客户端 bundle 正常下发；
+  0.3.0-rc.5 与 0.2.2-rc.1 两套 peer 包下 `npm test` 均 310 项通过。真实浏览器/PTY 点击流程尚未验证。
+
+### Tests
+
+- `tests/console.test.mjs` 新增 4 项：D 标记跨 chunk 切分（每个字节位置）、多行命令包装、回显整块跳过、
+  inline 框架尾标记独立成行。
+- 新增 `tests/console-bash.test.mjs`（7 项，真实 bash 单流管道）：OSC 正常路径、多行命令、`#` 注释、
+  无钩子注入、钩子丢失自愈、`__dsh` 函数框架与 inline 回退。
+
 ## [0.14.0] - 2026-11-20
 
 ### Added
@@ -603,6 +640,7 @@ Windows 支持（实验性）：终端与 agent 工具都能用，走的是 PTY 
 认证期拒写、危险命令审批、崩溃残留日志清扫、44 个测试、双语文档。
 
 [Unreleased]: https://github.com/cccodder/dsh-remote-console/compare/v0.14.0...HEAD
+[0.15.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.11.0...v0.12.0

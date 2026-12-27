@@ -7,7 +7,7 @@
 中文 | [English](https://github.com/cccodder/dsh-remote-console/blob/main/README.en.md)
 
 ![version](https://img.shields.io/github/v/release/cccodder/dsh-remote-console?label=version)
-![DSH](https://img.shields.io/badge/DSH-0.2.1--rc.2-4D6BFE)
+![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-4D6BFE)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 你 ssh 上去、输完密码，agent 只能在旁边等着——它看不见你的终端。这个插件把 agent 放进**你正在看的那个终端**：它敲的命令你看得见，你随时能接手，双方的操作都落在同一条日志里。

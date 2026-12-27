@@ -1,6 +1,6 @@
 # 故障排查与性能
 
-先看「找不到日志」，再对号入座。版本/平台层面的差异（DSH 0.3.0、Windows、pnpm 11）见
+先看「找不到日志」，再对号入座。版本/平台层面的差异（DSH 版本、Windows、pnpm 11）见
 [compat.md](compat.md)；认证、审批、日志留存的设计见 [security-model.md](security-model.md)。
 
 ## 找不到日志 / 开内建自测
