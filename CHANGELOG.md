@@ -10,7 +10,7 @@ extension points, so a DSH minor release may need a plugin release.
 
 ### Changed
 
-- **对齐 DSH 0.4.0-rc.1**：`engines.dsh` 与相关 peer 范围放宽到 `<0.5.0-0`，CI / release workflow 固定 0.4.0-rc.1（Cordis 4.3.0、schemastery 3.21.0）。设置页的 Remote 命名空间同时监听 0.4 的 `remote:<name>` 与旧版 `remote.<name>`，同一服务只绑定一次，保留旧 DSH 兼容性。0.4.0-rc.1 peer 包下 320 项测试通过（0.3.0-rc.5 为 318 项）；隔离真实装载与 Mac 真机流程按 issue #102 验收。
+- **对齐 DSH 0.4.0-rc.1**：`engines.dsh` 与相关 peer 范围放宽到 `<0.5.0-0`，CI / release workflow 固定 0.4.0-rc.1（Cordis 4.3.0、schemastery 3.21.0）。设置页的 Remote 命名空间同时监听 0.4 的 `remote:<name>` 与旧版 `remote.<name>`，同一服务只绑定一次，保留旧 DSH 兼容性。0.4.0-rc.1 peer 包下 320 项测试通过（0.3.0-rc.5 为 318 项）；rc1025 真实装载、终端、文件与命令完成标记通过，rc1026 设置页更新检查通过。
 
 ### Fixed
 
