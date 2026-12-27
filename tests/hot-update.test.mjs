@@ -152,6 +152,23 @@ describe('一键热更新的 manager 返回值（{ok,value} 包膜）', () => {
     assert.equal(result.reason, 'REMOVE_FAILED');
     assert.match(String(result.error), /bundle in use/u);
   });
+
+  it('安装后复核 listBundles 必须传 options 空对象（DSH 0.4）', async () => {
+    const client = loadClient();
+    const { runHotUpdate } = client.__testing;
+    const calls = [];
+    const manager = {
+      installBundle: async () => ({ ok: true, value: { application: 'applied' } }),
+      removeBundle: async () => ({ ok: true, value: { application: 'applied' } }),
+      listBundles: async (...args) => {
+        calls.push(args);
+        return { ok: true, value: [{ name: PACKAGE, version: '0.10.10' }] };
+      },
+    };
+    const result = await runHotUpdate(manager, plan('0.10.10'), '0.10.8');
+    assert.equal(result.ok, true);
+    assert.deepEqual(calls, [[{}]], '版本复核不能再用 DSH 0.4 拒绝的零参调用');
+  });
 });
 
 

@@ -16,7 +16,7 @@
 
 | DSH 版本 | 状态 | 依据 |
 | --- | --- | --- |
-| `0.4.0-rc.1` | 🚧 本 PR 验证中 | 0.4.0-rc.1 peer 包下 318 项测试通过；隔离真实装载与 Mac 真机流程待 rc 验收，完成后更新为已验证 |
+| `0.4.0-rc.1` | 🚧 本 PR 验证中 | 0.4.0-rc.1 peer 包下 320 项测试通过；隔离真实装载与 Mac 真机流程待 rc 验收，完成后更新为已验证 |
 | `0.3.0-rc.5` | ✅ 已验证 | 2026-12-27 在真实安装（Linux，Node 24.24.0）里装载成功：`apply → spawnTerminal/shells/retain wrapped → tools registered → routing section registered`，`/plugins/dsh-remote-console/state.json` 返回 200，客户端 bundle 正常下发（188 KB）；`npm test` 在 0.3.0-rc.5 的 peer 包下 310 项通过。CI 与 release workflow 固定这一版 |
 | `0.2.1-rc.2` | ✅ 已验证（历史基线） | 0.14.0 及之前的 CI 固定版本；`npm test` 在 0.2.2-rc.1 的 peer 包下 310 项通过 |
 | `0.2.x` 后续版本（0.2.1-rc.2 之后、0.3.0 之前） | ⚠️ 未逐版验证 | `engines.dsh` 允许安装；每周一次的 `DSH next` 任务只作预警（单测通过 ≠ 真机验证），不代表承诺支持 |
@@ -138,7 +138,7 @@ verified, and the installation traps.
 
 | DSH version | Status | Basis |
 | --- | --- | --- |
-| `0.4.0-rc.1` | 🚧 Verification in this PR | 318 tests pass against the 0.4.0-rc.1 peer packages; isolated loading and the Mac real-session workflow are pending rc acceptance and will be recorded here |
+| `0.4.0-rc.1` | 🚧 Verification in this PR | 320 tests pass against the 0.4.0-rc.1 peer packages; isolated loading and the Mac real-session workflow are pending rc acceptance and will be recorded here |
 | `0.3.0-rc.5` | ✅ Verified | Loaded in a real install on 2026-12-27 (Linux, Node 24.24.0): `apply → spawnTerminal/shells/retain wrapped → tools registered → routing section registered`, `/plugins/dsh-remote-console/state.json` returned 200, the client bundle was served (188 KB), and `npm test` passed 310 tests against the 0.3.0-rc.5 peer packages. CI and the release workflow pin this version |
 | `0.2.1-rc.2` | ✅ Verified (legacy baseline) | CI pin for 0.14.0 and earlier; `npm test` passes 310 tests against the 0.2.2-rc.1 peer packages |
 | Later `0.2.x` (after 0.2.1-rc.2, before 0.3.0) | ⚠️ Not verified per release | `engines.dsh` allows installation; the weekly `DSH next` job is an early warning only (green unit tests ≠ real-device verification) |

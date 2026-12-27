@@ -148,7 +148,7 @@ rm -rf ~/.dsh-verify
 
 - 升级指南逐项核对：插件使用的终端、侧栏与工具 API 未列出破坏性变更；Remote 关联服务键名增加 `:` 形式，旧 `.` 形式在 0.4 中暂时仍兼容。
 - 为同时支持新旧 DSH，客户端分别监听 `remote:<name>` 与 `remote.<name>`，同一服务对象只绑定一次。
-- 0.4.0-rc.1 peer 包（Cordis 4.3.0、schemastery 3.21.0）下 318 项测试通过；macOS 本机 wrapper / 长 Unix socket 的两组既有失败仍按基线记录。
+- 0.4.0-rc.1 peer 包（Cordis 4.3.0、schemastery 3.21.0）下 320 项测试通过；macOS 本机 wrapper / 长 Unix socket 的两组既有失败仍按基线记录。
 - 隔离 DSH_HOME 的真实装载、状态路由、客户端、终端和 `remote_run` 完成标记由 Tester 验收后补记，不以单测代替真机结果。
 
 ## 已知无法在无 ssh 环境验证的点

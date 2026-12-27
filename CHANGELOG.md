@@ -10,7 +10,11 @@ extension points, so a DSH minor release may need a plugin release.
 
 ### Changed
 
-- **对齐 DSH 0.4.0-rc.1**：`engines.dsh` 与相关 peer 范围放宽到 `<0.5.0-0`，CI / release workflow 固定 0.4.0-rc.1（Cordis 4.3.0、schemastery 3.21.0）。设置页的 Remote 命名空间同时监听 0.4 的 `remote:<name>` 与旧版 `remote.<name>`，同一服务只绑定一次，保留旧 DSH 兼容性。0.4.0-rc.1 peer 包下 318 项测试通过；隔离真实装载与 Mac 真机流程按 issue #102 验收。
+- **对齐 DSH 0.4.0-rc.1**：`engines.dsh` 与相关 peer 范围放宽到 `<0.5.0-0`，CI / release workflow 固定 0.4.0-rc.1（Cordis 4.3.0、schemastery 3.21.0）。设置页的 Remote 命名空间同时监听 0.4 的 `remote:<name>` 与旧版 `remote.<name>`，同一服务只绑定一次，保留旧 DSH 兼容性。0.4.0-rc.1 peer 包下 320 项测试通过（0.3.0-rc.5 为 318 项）；隔离真实装载与 Mac 真机流程按 issue #102 验收。
+
+### Fixed
+
+- **DSH 0.4 更新检查恢复**：Remote 网关要求 `pluginManager/listBundles` 带一个 `options` 参数，零参调用会在发包前被拒绝。安装来源读取与安装后版本复核都改为 `listBundles({})`，修复设置页误报「暂时读不到插件管理器」。
 
 ## [0.15.0] - 2026-12-27
 
