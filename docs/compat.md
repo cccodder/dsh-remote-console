@@ -5,8 +5,8 @@
 
 **结论速查**
 
-- 支持的 DSH：`>=0.2.1-rc.2 <0.4.0-0`（`package.json` 的 `engines.dsh`；0.3.0 的预发布版包含在内，
-  `<0.4.0-0` 把 0.4.0 及其预发布版本排除）。
+- 支持的 DSH：`>=0.2.1-rc.2 <0.5.0-0`（`package.json` 的 `engines.dsh`；0.3.0 / 0.4.0 的
+  预发布版包含在内，`<0.5.0-0` 把 0.5.0 及其预发布版本排除）。
 - 支持的平台：macOS、Linux（CI 只覆盖 Linux；macOS 按发版前真机清单验证）。**Windows 已支持
   （实验性，PTY 回退）**：已由用户在真机复测通过（[issue #26](https://github.com/cccodder/dsh-remote-console/issues/26)，0.10.12）。
 - 文件传输、文件读写、端口转发都建立在**一个活着的 SSH 终端**上：它们复用该终端的
@@ -16,11 +16,12 @@
 
 | DSH 版本 | 状态 | 依据 |
 | --- | --- | --- |
+| `0.4.0-rc.1` | 🚧 本 PR 验证中 | 0.4.0-rc.1 peer 包下 318 项测试通过；隔离真实装载与 Mac 真机流程待 rc 验收，完成后更新为已验证 |
 | `0.3.0-rc.5` | ✅ 已验证 | 2026-12-27 在真实安装（Linux，Node 24.24.0）里装载成功：`apply → spawnTerminal/shells/retain wrapped → tools registered → routing section registered`，`/plugins/dsh-remote-console/state.json` 返回 200，客户端 bundle 正常下发（188 KB）；`npm test` 在 0.3.0-rc.5 的 peer 包下 310 项通过。CI 与 release workflow 固定这一版 |
 | `0.2.1-rc.2` | ✅ 已验证（历史基线） | 0.14.0 及之前的 CI 固定版本；`npm test` 在 0.2.2-rc.1 的 peer 包下 310 项通过 |
 | `0.2.x` 后续版本（0.2.1-rc.2 之后、0.3.0 之前） | ⚠️ 未逐版验证 | `engines.dsh` 允许安装；每周一次的 `DSH next` 任务只作预警（单测通过 ≠ 真机验证），不代表承诺支持 |
 | `0.3.0-rc.1`–`0.3.0-rc.4`、`0.3.0` 正式版 | ⚠️ 未逐版验证 | `engines.dsh` 允许安装；只对 `0.3.0-rc.5` 做过真实装载验证 |
-| `0.4.0`、`0.4.0-rc.*` 等 0.4.0 预发布 | ❌ 未验证 | 被 `engines.dsh`（`<0.4.0-0`）排除；DSH 会在安装/启动时以 `incompatible-version` 拒绝；可显式做精确版本豁免（`dsh plugin --profile <profile> allow-version dsh-remote-console@<版本> --dsh-version <DSH 版本> --accept-risk`），但插件没测过，风险自担 |
+| `0.4.0` 正式版、其他 `0.4.0-rc.*` 与后续 0.4.x | ⚠️ 未逐版验证 | `engines.dsh` 允许安装；本 PR 只验证 `0.4.0-rc.1`，不把单个 RC 的结果外推到全部 0.4.x |
 | `< 0.2.1-rc.2` | ❌ 不支持 | 使用的终端服务/工具 API 在这一版之前不存在或不兼容 |
 
 DSH 的兼容性检查只看 manifest 里的 `engines.dsh`（存在 `engines.dsh` 时 `peerDependencies`
@@ -38,7 +39,7 @@ DSH 的兼容性检查只看 manifest 里的 `engines.dsh`（存在 `engines.dsh
 ## 能力矩阵
 
 「依赖的 DSH 内部点」一列是插件真正接触的东西；DSH 改这些实现时，对应能力需要同步适配。
-平台列均指在支持的 `engines.dsh` 范围内：DSH 不在范围内（例如 0.4.0-rc.*）时，下表所有能力都算未验证。
+平台列均指在支持的 `engines.dsh` 范围内：DSH 不在范围内（例如 0.5.0-*）时，下表所有能力都算未验证。
 
 | 能力 | 依赖的 DSH 内部点 / 机制 | macOS | Linux | Windows | 备注 |
 | --- | --- | --- | --- | --- | --- |
@@ -59,9 +60,9 @@ DSH 的兼容性检查只看 manifest 里的 `engines.dsh`（存在 `engines.dsh
 
 | 包 | 声明范围 | 说明 |
 | --- | --- | --- |
-| `@deepseek-ai/cordis` | `>=4.0.5 <5.0.0` | 由 DSH 提供，插件不打包（0.2.x 为 4.0.x，0.3.0-rc.5 为 4.2.1） |
-| `@deepseek-ai/dsh-home-paths` | `>=0.2.1-rc.2 <0.4.0-0` | 用于解析 `DSH_HOME` |
-| `@deepseek-ai/dsh-tools` | `>=0.2.1-rc.2 <0.4.0-0` | `defineTool` / 工具注册 |
+| `@deepseek-ai/cordis` | `>=4.0.5 <5.0.0` | 由 DSH 提供，插件不打包（0.2.x 为 4.0.x，0.3.0-rc.5 为 4.2.1，0.4.0-rc.1 为 4.3.0） |
+| `@deepseek-ai/dsh-home-paths` | `>=0.2.1-rc.2 <0.5.0-0` | 用于解析 `DSH_HOME` |
+| `@deepseek-ai/dsh-tools` | `>=0.2.1-rc.2 <0.5.0-0` | `defineTool` / 工具注册 |
 
 peer 依赖不随插件安装，来自运行中的 DSH。manifest 有 `engines.dsh` 时，DSH 只按
 `engines.dsh` 判定兼容性，peer 范围不会单独再拦一次；但 peer 版本差太多仍可能在运行期报错
@@ -70,7 +71,7 @@ peer 依赖不随插件安装，来自运行中的 DSH。manifest 有 `engines.d
 
 ## 安装注意事项
 
-1. **DSH 版本**：先 `dsh -V`（桌面 App 以 App 内版本为准）确认在 `>=0.2.1-rc.2 <0.4.0-0` 内（最新验证 `0.3.0-rc.5`）。DSH `0.3.0-rc.5` 自身要求 Node `^24.22.3 || >=26.13.1`。
+1. **DSH 版本**：先 `dsh -V`（桌面 App 以 App 内版本为准）确认在 `>=0.2.1-rc.2 <0.5.0-0` 内（本 PR 验证目标为 `0.4.0-rc.1`）。DSH `0.3.0-rc.5` 自身要求 Node `^24.22.3 || >=26.13.1`。
    不在范围内会被 DSH 以 `incompatible-version` 拒绝，这是设计行为。
 
 2. **ssh 客户端**：插件不捆绑 `ssh`。`command -v ssh` 必须能找到一个 OpenSSH 客户端
@@ -104,9 +105,9 @@ peer 依赖不随插件安装，来自运行中的 DSH。manifest 有 `engines.d
 
 ## 验证方法与时间
 
-- 验证日期：2026-12-27；插件 `0.15.0`；DSH `0.3.0-rc.5`（Linux，Node 24.24.0）。历史基线：2026-10-28；插件 `0.7.0`；DSH `0.2.1-rc.2`。
+- 验证日期：2026-12-27；插件 `0.15.0`；DSH `0.3.0-rc.5`（Linux，Node 24.24.0）；`0.4.0-rc.1` 的 Mac 隔离真机验收在本 PR 进行。历史基线：2026-10-28；插件 `0.7.0`；DSH `0.2.1-rc.2`。
 - 单元测试与发版元数据：`npm test`、`node scripts/check-release.mjs`。
-- CI：`.github/workflows/ci.yml` 与 `.github/workflows/release.yml` 固定 DSH `0.3.0-rc.5`；`.github/workflows/compat.yml` 每周跑
+- CI：`.github/workflows/ci.yml` 与 `.github/workflows/release.yml` 固定 DSH `0.4.0-rc.1`；`.github/workflows/compat.yml` 每周跑
   一次 DSH `next`，只作预警。
 - SSH 通道性能基线：`scripts/bench.mjs`（见 [故障排查与性能](troubleshooting.md#性能基线loopback)）。
 - 真机端到端清单：[verify-e2e.md](verify-e2e.md)；发版前真机检查：
@@ -124,8 +125,8 @@ verified, and the installation traps.
 
 **Quick summary**
 
-- Supported DSH: `>=0.2.1-rc.2 <0.4.0-0` (`engines.dsh`; the 0.3.0 prereleases are included,
-  `<0.4.0-0` excludes 0.4.0 and its prereleases).
+- Supported DSH: `>=0.2.1-rc.2 <0.5.0-0` (`engines.dsh`; 0.3.0 and 0.4.0 prereleases are included,
+  `<0.5.0-0` excludes 0.5.0 and its prereleases).
 - Supported platforms: macOS and Linux (CI covers Linux only; macOS follows the pre-release
   real-device checklist). **Windows is supported (experimental, PTY fallback)**: a user verified it
   on a real device ([issue #26](https://github.com/cccodder/dsh-remote-console/issues/26), 0.10.12).
@@ -137,11 +138,12 @@ verified, and the installation traps.
 
 | DSH version | Status | Basis |
 | --- | --- | --- |
+| `0.4.0-rc.1` | 🚧 Verification in this PR | 318 tests pass against the 0.4.0-rc.1 peer packages; isolated loading and the Mac real-session workflow are pending rc acceptance and will be recorded here |
 | `0.3.0-rc.5` | ✅ Verified | Loaded in a real install on 2026-12-27 (Linux, Node 24.24.0): `apply → spawnTerminal/shells/retain wrapped → tools registered → routing section registered`, `/plugins/dsh-remote-console/state.json` returned 200, the client bundle was served (188 KB), and `npm test` passed 310 tests against the 0.3.0-rc.5 peer packages. CI and the release workflow pin this version |
 | `0.2.1-rc.2` | ✅ Verified (legacy baseline) | CI pin for 0.14.0 and earlier; `npm test` passes 310 tests against the 0.2.2-rc.1 peer packages |
 | Later `0.2.x` (after 0.2.1-rc.2, before 0.3.0) | ⚠️ Not verified per release | `engines.dsh` allows installation; the weekly `DSH next` job is an early warning only (green unit tests ≠ real-device verification) |
 | `0.3.0-rc.1`–`0.3.0-rc.4`, `0.3.0` final | ⚠️ Not verified per release | `engines.dsh` allows installation; only `0.3.0-rc.5` has been loaded in a real install |
-| `0.4.0`, `0.4.0-rc.*` prereleases | ❌ Not verified | Excluded by `engines.dsh` (`<0.4.0-0`). DSH refuses install/startup with `incompatible-version`; an exact-version exemption is possible (`dsh plugin --profile <profile> allow-version dsh-remote-console@<version> --dsh-version <dsh-version> --accept-risk`) but the plugin is untested there — use at your own risk |
+| `0.4.0` final, other `0.4.0-rc.*`, later 0.4.x | ⚠️ Not verified per release | `engines.dsh` allows installation; this PR verifies only `0.4.0-rc.1` and does not extrapolate it to every 0.4.x build |
 | `< 0.2.1-rc.2` | ❌ Unsupported | The terminal services / tool APIs this plugin needs do not exist or are incompatible |
 
 DSH checks the manifest's `engines.dsh` alone (when present, `peerDependencies` are not part of
@@ -160,7 +162,7 @@ the decision). A wrong range is refused outright — do not rely on "install it 
 
 The "DSH internals" column is what the plugin actually touches; a DSH change there needs a matching
 plugin update. Platform columns assume a supported `engines.dsh` version: outside that range
-(for example on 0.4.0-rc.*) every capability below is unverified.
+(for example on 0.5.0-*) every capability below is unverified.
 
 | Capability | DSH internals / mechanism | macOS | Linux | Windows | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -179,9 +181,9 @@ plugin update. Platform columns assume a supported `engines.dsh` version: outsid
 
 | Package | Declared range | Notes |
 | --- | --- | --- |
-| `@deepseek-ai/cordis` | `>=4.0.5 <5.0.0` | Provided by DSH, not bundled (4.0.x on 0.2.x, 4.2.1 on 0.3.0-rc.5) |
-| `@deepseek-ai/dsh-home-paths` | `>=0.2.1-rc.2 <0.4.0-0` | Resolves `DSH_HOME` |
-| `@deepseek-ai/dsh-tools` | `>=0.2.1-rc.2 <0.4.0-0` | `defineTool` / tool registration |
+| `@deepseek-ai/cordis` | `>=4.0.5 <5.0.0` | Provided by DSH, not bundled (4.0.x on 0.2.x, 4.2.1 on 0.3.0-rc.5, 4.3.0 on 0.4.0-rc.1) |
+| `@deepseek-ai/dsh-home-paths` | `>=0.2.1-rc.2 <0.5.0-0` | Resolves `DSH_HOME` |
+| `@deepseek-ai/dsh-tools` | `>=0.2.1-rc.2 <0.5.0-0` | `defineTool` / tool registration |
 
 Peers are not installed with the plugin; they come from the running DSH. When `engines.dsh` is
 present, DSH judges compatibility by that range alone and does not separately enforce peer ranges —
@@ -192,7 +194,7 @@ runs inside the DSH process, not in its own Node).
 ## Installation notes
 
 1. **DSH version**: run `dsh -V` first (the desktop app's bundled DSH is the one that counts) and
-   make sure it is within `>=0.2.1-rc.2 <0.4.0-0` (latest verified: `0.3.0-rc.5`). DSH `0.3.0-rc.5` itself requires Node `^24.22.3 || >=26.13.1`. Versions outside the range are refused with
+   make sure it is within `>=0.2.1-rc.2 <0.5.0-0` (this PR verifies `0.4.0-rc.1`). DSH `0.3.0-rc.5` itself requires Node `^24.22.3 || >=26.13.1`. Versions outside the range are refused with
    `incompatible-version` by design.
 
 2. **ssh client**: the plugin does not bundle `ssh`. `command -v ssh` must find an OpenSSH client
@@ -231,9 +233,9 @@ runs inside the DSH process, not in its own Node).
 
 ## Verification method and date
 
-- Verified on 2026-12-27; plugin `0.15.0`; DSH `0.3.0-rc.5` (Linux, Node 24.24.0). Historical baseline: 2026-10-28; plugin `0.7.0`; DSH `0.2.1-rc.2`.
+- Verified on 2026-12-27; plugin `0.15.0`; DSH `0.3.0-rc.5` (Linux, Node 24.24.0); Mac isolated real-session verification of `0.4.0-rc.1` is in this PR. Historical baseline: 2026-10-28; plugin `0.7.0`; DSH `0.2.1-rc.2`.
 - Unit tests and release metadata: `npm test`, `node scripts/check-release.mjs`.
-- CI: `.github/workflows/ci.yml` and `.github/workflows/release.yml` pin DSH `0.3.0-rc.5`; `.github/workflows/compat.yml` runs the
+- CI: `.github/workflows/ci.yml` and `.github/workflows/release.yml` pin DSH `0.4.0-rc.1`; `.github/workflows/compat.yml` runs the
   DSH `next` tag weekly as an early warning only.
 - SSH channel baseline: `scripts/bench.mjs` (see the
   [troubleshooting and performance](troubleshooting.md#benchmark-loopback)).

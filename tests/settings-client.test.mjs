@@ -47,7 +47,7 @@ function loadClient() {
   return captured.factory(require);
 }
 
-function makeContext({ withConfigForms = true } = {}) {
+function makeContext({ withConfigForms = true, remoteKey } = {}) {
   const registrations = [];
   const effects = [];
   let whileServedCalls = 0;
@@ -91,6 +91,13 @@ function makeContext({ withConfigForms = true } = {}) {
     // cordis 的可选依赖：服务可用时回调；不可用时不回调（测试里用它模拟加载顺序）
     inject(deps, callback) {
       injected.push([...deps]);
+      if (deps[1] === remoteKey) {
+        callback({
+          get: (name) => name === 'remote'
+            ? { settings: { mutate: async () => true }, pluginManager: { installBundle: async () => ({ ok: true }) } }
+            : undefined,
+        });
+      }
       if (configForms !== undefined && deps.includes('configForms')) callback(ctx);
       return () => {};
     },
@@ -131,8 +138,14 @@ describe('设置页注册（客户端）', () => {
     assert.equal(whileServed(), 1);
     assert.deepEqual(
       injected,
-      [['remote', 'remote.settings'], ['remote', 'remote.pluginManager'], ['configForms']],
-      '应该分别等待 remote.settings / remote.pluginManager 命名空间服务，而不是只等 remote',
+      [
+        ['remote', 'remote:settings'],
+        ['remote', 'remote.settings'],
+        ['remote', 'remote:pluginManager'],
+        ['remote', 'remote.pluginManager'],
+        ['configForms'],
+      ],
+      '分别等待命名空间服务，同时兼容 DSH 0.4 的冒号键与旧版的点号键',
     );
     const props = page.options.inject();
     assert.equal(typeof props.form.mutate, 'function');
@@ -158,13 +171,41 @@ describe('设置页注册（客户端）', () => {
     assert.equal(typeof props.form.mutate, 'function');
   });
 
+  for (const remoteKey of ['remote:settings', 'remote.settings']) {
+    it(`设置页能通过 ${remoteKey} 绑定直连 settings`, () => {
+      const client = loadClient();
+      const { ctx, registrations } = makeContext({ remoteKey });
+      client.apply(ctx);
+      const page = registrations.find((entry) => entry.options.name === 'plugins.row.config');
+      const props = page.options.inject();
+      assert.equal(typeof props.settings().mutate, 'function');
+    });
+  }
+
+  for (const remoteKey of ['remote:pluginManager', 'remote.pluginManager']) {
+    it(`设置页能通过 ${remoteKey} 绑定插件管理服务`, () => {
+      const client = loadClient();
+      const { ctx, registrations } = makeContext({ remoteKey });
+      client.apply(ctx);
+      const page = registrations.find((entry) => entry.options.name === 'plugins.row.config');
+      const props = page.options.inject();
+      assert.equal(typeof props.manager().installBundle, 'function');
+    });
+  }
+
   it('没有 configForms 的部署不注册也不报错', () => {
     const client = loadClient();
     const { ctx, registrations, injected } = makeContext({ withConfigForms: false });
     assert.doesNotThrow(() => client.apply(ctx));
     assert.equal(registrations.filter((entry) => entry.options.name === 'plugins.row.config').length, 0);
     // 仍然会声明可选依赖，只是服务不出现时回调不执行
-    assert.deepEqual(injected, [['remote', 'remote.settings'], ['remote', 'remote.pluginManager'], ['configForms']]);
+    assert.deepEqual(injected, [
+      ['remote', 'remote:settings'],
+      ['remote', 'remote.settings'],
+      ['remote', 'remote:pluginManager'],
+      ['remote', 'remote.pluginManager'],
+      ['configForms'],
+    ]);
   });
 
   it('主机行解析：保留注释、去空行、拼接可逆', () => {
