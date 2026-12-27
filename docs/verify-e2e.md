@@ -25,7 +25,7 @@ HTTP 层，不代表登录了 DSH 账号——全新的 `DSH_HOME` 没有登录 
 ## 0. 前置
 
 ```bash
-dsh -V                 # 需要 >= 0.2.1-rc.2 < 0.3.0-0
+dsh -V                 # 需要 >= 0.2.1-rc.2 < 0.4.0-0
 which ssh              # 必须有系统 ssh 客户端
 ssh -o BatchMode=yes -o ConnectTimeout=5 <某台主机> true && echo ssh-ok
 ```
@@ -136,6 +136,13 @@ rm -rf ~/.dsh-verify
 不再显示假成功。这段提示本身的真机验证要等下一次 `0.10.5 → 0.10.6` 的更新。
 
 **注意**：版本检查有 10 分钟缓存（0.10.6 起；更早的版本是 6 小时），刚发版时设置页可能还显示「已是最新版本」，先点「重新检查」。
+
+**DSH 0.3.0-rc.5 装载记录（2026-12-27，Linux，Node 24.24.0，插件 0.15.0）：通过。**
+
+- 在隔离 profile（`--from-default-profile web`）里 `dsh plugin add` 本插件后启动 `dsh web`：`plugin.log` 依次出现 `apply (installed=false)`、`spawnTerminal wrapped`、`shells wrapped`、`retain wrapped`、`tools registered`、`routing section registered`，无报错。
+- `GET /plugins/dsh-remote-console/state.json` 返回 200；页面 bootstrap 里 `dsh-remote-console/client.js` 进入模块图，组合 bundle 200（约 188 KB）。
+- `npm test` 在 DSH 0.3.0-rc.5 的 peer 包下 310 项通过（同一套在 0.2.2-rc.1 下也通过）。
+- 未覆盖：真实浏览器里打开 SSH 终端并跑 `remote_run` 的点击流程（本轮验证环境没有 PTY 权限）；请在真机上按上面章节走一遍。
 
 ## 已知无法在无 ssh 环境验证的点
 

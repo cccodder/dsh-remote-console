@@ -119,3 +119,70 @@ describe('Console.run（OSC 哨兵路径）', () => {
     await assert.rejects(() => console.run('id', 1000), /CONSOLE_CLOSED/u);
   });
 });
+
+describe('完成标记的健壮性（跨 chunk / 多行 / 回退）', () => {
+  it('D 标记被切在两个 chunk 之间时仍然识别完成', async () => {
+    const mark = D_MARK(0);
+    for (let cut = 1; cut < mark.length; cut += 1) {
+      const output = new PassThrough();
+      const emit = (text) => output.write(Buffer.from(text, 'utf8'));
+      let hold = false;
+      const shell = {
+        output,
+        write(text) {
+          const line = text.replace(/\r$/, '');
+          const command = line.startsWith(' ') ? line.slice(1) : undefined;
+          if (command === undefined || command.startsWith('stty') || command.includes('PROMPT_COMMAND')) {
+            emit(mark);
+            return Promise.resolve();
+          }
+          queueMicrotask(() => {
+            hold = true;
+            // 输出 + D 标记的前半段落在第一个 chunk，后半段落在第二个 chunk
+            emit(`${line}\r\nHI\r\n${mark.slice(0, cut)}`);
+            setTimeout(() => {
+              hold = false;
+              emit(mark.slice(cut));
+            }, 10);
+          });
+          return Promise.resolve();
+        },
+      };
+      const handle = { pid: 4321, output, write: (t) => shell.write(t), terminate: async () => {}, done: new Promise(() => {}) };
+      const con = new Console('4321', handle, new PassThrough(), { argv: ['dsh-ssh'] });
+      output.on('data', (chunk) => con.feed(Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk))));
+      emit(mark);
+      const res = await con.run('echo HI', 400);
+      assert.equal(res.status, 'done', `D 标记在切分点 ${cut} 丢失`);
+      assert.equal(res.exitCode, 0);
+      assert.equal(hold, false);
+    }
+  });
+
+  it('多行命令包成 { ... } 复合命令，单行保持不变', () => {
+    const { frameCommandText } = __testing;
+    assert.equal(frameCommandText('echo hi'), 'echo hi');
+    assert.equal(frameCommandText('echo hi\n'), 'echo hi');
+    assert.equal(frameCommandText(''), 'true');
+    assert.equal(frameCommandText('echo a\necho b'), '{\necho a\necho b\n}');
+    assert.equal(frameCommandText('cat <<EOF\nhi\nEOF\n'), '{\ncat <<EOF\nhi\nEOF\n}');
+  });
+
+  it('多行命令的回显跳过整块（含 PS2 续行和收尾的 }）', () => {
+    const { echoSkipBlock } = __testing;
+    const framed = '{\necho a\necho b\n}';
+    const captured = ` {\r\n> echo a\r\n> echo b\r\n> }\r\nA\r\nB\r\n`;
+    const at = echoSkipBlock(captured, framed);
+    assert.ok(at > 0);
+    assert.equal(captured.slice(at), 'A\r\nB\r\n');
+  });
+
+  it('inline 回退的尾标记独立成行，不会被 # 注释吞掉', () => {
+    const { inlineFramed } = __testing;
+    const lines = inlineFramed('echo HI # note', 'abcd1234').split('\n');
+    assert.match(lines[0], /DSH;B;abcd1234/);
+    assert.equal(lines[1], '{ echo HI # note');
+    assert.equal(lines[2], '}');
+    assert.match(lines[3], /^r=\$\?; printf .*DSH;E;abcd1234;%d/);
+  });
+});

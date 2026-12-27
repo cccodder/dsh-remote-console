@@ -67,10 +67,10 @@ jobs:
       - name: Install DSH peer packages
         run: >-
           npm install --no-save --no-package-lock
-          @deepseek-ai/dsh-home-paths@0.2.1-rc.2
-          @deepseek-ai/dsh-tools@0.2.1-rc.2
-          @deepseek-ai/dsh-plugin-market-index@0.2.1-rc.2
-          @deepseek-ai/schemastery@3.18.5
+          @deepseek-ai/dsh-home-paths@0.3.0-rc.5
+          @deepseek-ai/dsh-tools@0.3.0-rc.5
+          @deepseek-ai/dsh-plugin-market-index@0.3.0-rc.5
+          @deepseek-ai/schemastery@3.20.1
 
       - run: npm test
       - run: node scripts/check-release.mjs
