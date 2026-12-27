@@ -314,6 +314,24 @@ describe('更新失败/中断的提示（组件被销毁后仍留得住）', () 
 });
 
 
+describe('DSH 0.4 Remote 参数契约', () => {
+  it('安装来源读取 listBundles 必须传 options 空对象', async () => {
+    const client = loadClient();
+    const { installSpecOf } = client.__testing;
+    const calls = [];
+    const manager = {
+      listBundles: async (...args) => {
+        calls.push(args);
+        return [{ name: PACKAGE, version: '0.15.0', source: `${PACKAGE}@0.15.0` }];
+      },
+    };
+    const spec = await installSpecOf(manager, { retryMs: 0 });
+    assert.equal(spec, `${PACKAGE}@0.15.0`);
+    assert.deepEqual(calls, [[{}]], 'DSH 0.4 网关要求一个 options 参数，零参会被拒绝');
+  });
+});
+
+
 describe('错误文本（不能渲染成 [object Object]）', () => {
   it('字符串 / {message} / {code,diagnostic} / 嵌套对象都能变成人话', async () => {
     const client = loadClient();

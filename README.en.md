@@ -7,7 +7,7 @@
 [中文](https://github.com/cccodder/dsh-remote-console/blob/main/README.md) | English
 
 ![version](https://img.shields.io/github/v/release/cccodder/dsh-remote-console?label=version)
-![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.5-4D6BFE)
+![DSH](https://img.shields.io/badge/DSH-0.4.0--rc.1-4D6BFE)
 ![license](https://img.shields.io/badge/license-MIT-green)
 
 You ssh in, type your password, and the agent can only wait — it cannot see your terminal. This plugin puts the agent **in the terminal you are watching**: you see the commands it types, you can take over at any moment, and both sides land in the same log.

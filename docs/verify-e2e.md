@@ -25,7 +25,7 @@ HTTP 层，不代表登录了 DSH 账号——全新的 `DSH_HOME` 没有登录 
 ## 0. 前置
 
 ```bash
-dsh -V                 # 需要 >= 0.2.1-rc.2 < 0.4.0-0
+dsh -V                 # 需要 >= 0.2.1-rc.2 < 0.5.0-0
 which ssh              # 必须有系统 ssh 客户端
 ssh -o BatchMode=yes -o ConnectTimeout=5 <某台主机> true && echo ssh-ok
 ```
@@ -143,6 +143,15 @@ rm -rf ~/.dsh-verify
 - `GET /plugins/dsh-remote-console/state.json` 返回 200；页面 bootstrap 里 `dsh-remote-console/client.js` 进入模块图，组合 bundle 200（约 188 KB）。
 - `npm test` 在 DSH 0.3.0-rc.5 的 peer 包下 310 项通过（同一套在 0.2.2-rc.1 下也通过）。
 - 未覆盖：真实浏览器里打开 SSH 终端并跑 `remote_run` 的点击流程（本轮验证环境没有 PTY 权限）；请在真机上按上面章节走一遍。
+
+**DSH 0.4.0-rc.1 适配验证（2026-12-27，插件 main / issue #102）：通过。**
+
+- 升级指南逐项核对：插件使用的终端、侧栏与工具 API 未列出破坏性变更；Remote 关联服务键名增加 `:` 形式，旧 `.` 形式在 0.4 中暂时仍兼容。
+- 为同时支持新旧 DSH，客户端分别监听 `remote:<name>` 与 `remote.<name>`，同一服务对象只绑定一次。
+- 0.4.0-rc.1 peer 包（Cordis 4.3.0、schemastery 3.21.0）下 320 项测试通过（0.3.0-rc.5 为 318 项）；macOS 本机 wrapper / 长 Unix socket 的两组既有失败仍按基线记录。
+- rc1025：真实装载无 `incompatible-version`，状态路由与客户端 200；设置保存成功；`echo HI` 41 ms、多行命令 336 ms、`echo HI # note` 43 ms；破坏 `PROMPT_COMMAND` 后如实超时，下一条 43 ms 自动恢复；文件保存经界面外磁盘复核，SSH 连接数保持 1。
+- rc1026：`listBundles({})` 后设置页正常识别 link 安装来源，不再误报「暂时读不到插件管理器」；实际请求返回 200 / `ok:true`，重新检查与设置保存均正常，console errors/warnings/exceptions 均为空。
+- 证据：`qa/dsh-remote-console/rc1025-dsh04-compat-report.md`、`rc1026-settings-update-check-report.md`；均有真实登录会话截图、连续录屏、帧映射与打码版。远端为本机 demo sshd，未外推到生产 OpenSSH、Windows 或深色主题。
 
 ## 已知无法在无 ssh 环境验证的点
 
