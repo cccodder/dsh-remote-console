@@ -33,7 +33,7 @@ DSH 的兼容性检查只看 manifest 里的 `engines.dsh`（存在 `engines.dsh
 | --- | --- | --- |
 | macOS（Intel / Apple Silicon） | ✅ 支持 | 包装器保持 POSIX bash + BSD `date` 兼容（0.6.1 修过 `date -Is`）；真机检查项见 [verify-e2e.md](verify-e2e.md) 与 [release-checklist.md](dev/release-checklist.md)。CI 不跑 macOS |
 | Linux（x64 / arm64） | ✅ 支持 | CI 在 `ubuntu-latest` 跑测试；插件本身没有平台相关二进制 |
-| Windows | ✅ 支持（实验性） | `bin/dsh-ssh.mjs`（Node 包装器）替代 bash 脚本；Windows OpenSSH 没有 ControlMaster，工具自动退回 PTY 通道（传输 ≤1 MiB），端口转发与侧栏面板的文件区不可用（文件区依赖 ControlMaster socket；文件操作请让 agent 用 `remote_upload` 等 PTY 回退工具）。已由 Windows 10 Pro 22H2 + DSH Desktop 0.2.1-rc.3 的用户在 0.10.12 上复测通过（启动不退出、长命令完整、长路径 cd && pwd、重启后正常；见 issue #26）；其他 Windows 版本与真实 conpty 观感未逐一验证 |
+| Windows | ✅ 支持（实验性） | `bin/dsh-ssh.mjs`（Node 包装器）替代 bash 脚本；Windows OpenSSH 没有 ControlMaster，工具自动退回 PTY 通道（传输 ≤1 MiB），端口转发与侧栏面板的文件区不可用（文件区依赖 ControlMaster socket；文件操作请让 agent 用 `remote_upload` 等 PTY 回退工具）。已由 Windows 10 Pro 22H2 + DSH Desktop 0.2.1-rc.3 的用户在 0.10.12 上复测通过（启动不退出、长命令完整、长路径 cd && pwd、重启后正常；见 issue #26）；其他 Windows 版本与真实 conpty 观感未逐一验证。`bin/dsh-ssh.mjs` 的 stdin 所有权问题（issue #99）已通过大段输入与菜单恢复回归测试，真实 conpty 仍待 Windows 用户复测 |
 | 其他（BSD 等） | ❌ 未验证 | 理论上包装器可移植，但没有测试记录 |
 
 ## 能力矩阵
@@ -155,7 +155,7 @@ the decision). A wrong range is refused outright — do not rely on "install it 
 | --- | --- | --- |
 | macOS (Intel / Apple Silicon) | ✅ Supported | The wrapper stays POSIX-bash and BSD-`date` compatible (the `date -Is` bug was fixed in 0.6.1); manual checks are in [verify-e2e.md](verify-e2e.md) and [release-checklist.md](dev/release-checklist.md). CI does not run macOS |
 | Linux (x64 / arm64) | ✅ Supported | CI runs the tests on `ubuntu-latest`; the plugin ships no platform-specific binaries |
-| Windows | ✅ Supported (experimental) | `bin/dsh-ssh.mjs` (Node wrapper) replaces the bash launcher; Windows OpenSSH has no ControlMaster, so tools fall back to the PTY channel (≤1 MiB transfers) and port forwarding and the sidebar panel file area are unavailable (the file area needs a ControlMaster socket; use the agent's `remote_upload` and friends, which fall back to PTY). Verified by a user on Windows 10 Pro 22H2 + DSH Desktop 0.2.1-rc.3 with 0.10.12 (issue #26); other Windows builds and conpty rendering are not individually verified |
+| Windows | ✅ Supported (experimental) | `bin/dsh-ssh.mjs` (Node wrapper) replaces the bash launcher; Windows OpenSSH has no ControlMaster, so tools fall back to the PTY channel (≤1 MiB transfers) and port forwarding and the sidebar panel file area are unavailable (the file area needs a ControlMaster socket; use the agent's `remote_upload` and friends, which fall back to PTY). Verified by a user on Windows 10 Pro 22H2 + DSH Desktop 0.2.1-rc.3 with 0.10.12 (issue #26); other Windows builds and conpty rendering are not individually verified. The stdin ownership issue (#99) now has large-input and menu-restoration regression coverage, but a real Windows conpty check is still pending |
 | Others (BSD, ...) | ❌ Not verified | The wrapper is probably portable, but there is no test record |
 
 ## Capabilities

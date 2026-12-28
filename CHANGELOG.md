@@ -8,6 +8,10 @@ extension points, so a DSH minor release may need a plugin release.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Windows 启动器的 stdin 所有权（#99）**：`bin/dsh-ssh.mjs` 在启动 ssh 前暂停 readline 并恢复 Raw Mode，避免父进程与子进程争抢密码、命令和全屏输入；只有退出并返回菜单时才恢复读取。新增大段输入原样到达、退出后菜单指令仍可读取的回归测试；真实 Windows conpty 未在本机覆盖。
+
 ## [0.15.1] - 2026-12-28
 
 ### Changed

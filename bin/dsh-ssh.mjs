@@ -203,6 +203,37 @@ function writeRendezvous({ host, user, port }, pid) {
   }
 }
 
+/**
+ * ssh 与父进程共享 fd 0。运行期间必须完全交出输入，否则 readline 会与 ssh
+ * 争抢按键，并破坏密码提示/全屏程序需要的终端模式。只在菜单需要提问时恢复。
+ */
+function suspendConsoleInput() {
+  const wasRaw = process.stdin.isRaw === true;
+  try {
+    readline.pause();
+  } catch {
+    /* 输入已经关闭 */
+  }
+  try {
+    if (wasRaw) process.stdin.setRawMode(false);
+  } catch {
+    /* 非 TTY 或不支持 Raw Mode */
+  }
+  return () => {
+    if (inputClosed) return;
+    try {
+      if (wasRaw) process.stdin.setRawMode(true);
+    } catch {
+      /* 非 TTY 或不支持 Raw Mode */
+    }
+    try {
+      readline.resume();
+    } catch {
+      /* 输入已经关闭 */
+    }
+  };
+}
+
 function runSsh(target, { inMenu }) {
   const argv = sshArgv(target);
   const rendezvous = DRYRUN ? undefined : writeRendezvous(target, process.pid);
@@ -216,13 +247,19 @@ function runSsh(target, { inMenu }) {
     return Promise.resolve(0);
   }
   return new Promise((resolve) => {
-    const child = spawn(argv[0], argv.slice(1), { stdio: 'inherit' });
-    child.on('error', (error) => {
+    const resumeConsoleInput = suspendConsoleInput();
+    let settled = false;
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      if (inMenu) resumeConsoleInput();
       process.stdout.write(`\n无法执行 ssh：${error.message}\n`);
       resolve(127);
-    });
-    child.on('exit', (code, signal) => {
-      const exitCode = typeof code === 'number' ? code : signal === null ? 1 : 1;
+    };
+    const finish = (exitCode) => {
+      if (settled) return;
+      settled = true;
+      if (inMenu) resumeConsoleInput();
       if (rendezvous !== undefined) rmSync(rendezvous, { force: true });
       osc(`RETURN ${exitCode}`);
       process.stdout.write(`\n── ssh 已退出（退出码 ${exitCode}）${inMenu ? '，回到远端选择 ──' : ' ──'}\n`);
@@ -231,7 +268,16 @@ function runSsh(target, { inMenu }) {
         process.stdout.write('   请关闭此标签，在右侧栏重新打开 SSH 终端并重新登录。\n');
       }
       resolve(exitCode);
-    });
+    };
+    let child;
+    try {
+      child = spawn(argv[0], argv.slice(1), { stdio: 'inherit' });
+    } catch (error) {
+      fail(error);
+      return;
+    }
+    child.on('error', fail);
+    child.on('exit', (code, signal) => finish(typeof code === 'number' ? code : signal === null ? 1 : 1));
   });
 }
 
