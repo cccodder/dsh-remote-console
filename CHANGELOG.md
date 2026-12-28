@@ -8,6 +8,8 @@ extension points, so a DSH minor release may need a plugin release.
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-28
+
 ### Changed
 
 - **对齐 DSH 0.4.0-rc.1**：`engines.dsh` 与相关 peer 范围放宽到 `<0.5.0-0`，CI / release workflow 固定 0.4.0-rc.1（Cordis 4.3.0、schemastery 3.21.0）。设置页的 Remote 命名空间同时监听 0.4 的 `remote:<name>` 与旧版 `remote.<name>`，同一服务只绑定一次，保留旧 DSH 兼容性。0.4.0-rc.1 peer 包下 320 项测试通过（0.3.0-rc.5 为 318 项）；rc1025 真实装载、终端、文件与命令完成标记通过，rc1026 设置页更新检查通过。
@@ -647,7 +649,8 @@ Windows 支持（实验性）：终端与 agent 工具都能用，走的是 PTY 
 首个版本：右侧栏 SSH 远程终端、agent 写进同一个 PTY、OSC 退出码、统一日志、
 认证期拒写、危险命令审批、崩溃残留日志清扫、44 个测试、双语文档。
 
-[Unreleased]: https://github.com/cccodder/dsh-remote-console/compare/v0.14.0...HEAD
+[Unreleased]: https://github.com/cccodder/dsh-remote-console/compare/v0.15.1...HEAD
+[0.15.1]: https://github.com/cccodder/dsh-remote-console/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/cccodder/dsh-remote-console/compare/v0.12.0...v0.13.0
