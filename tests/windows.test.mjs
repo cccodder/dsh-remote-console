@@ -139,6 +139,92 @@ describe('Node 包装器（Windows 用）', () => {
     assert.equal(payload.host, 'probe-host');
     assert.equal(payload.socket, '', '没有 ControlMaster，socket 必须为空');
   });
+
+  it('ssh 运行期间父进程不抢 stdin：大段输入原样到达子进程（issue #99）', async () => {
+    const target = mkdtempSync(join(tmpdir(), 'dsh-rc-win-stdin-'));
+    const capture = join(target, 'capture.bin');
+    const payload = Buffer.from(`${Array.from({ length: 5000 }, (_, index) => `line-${index}-abcdefghij`).join('\n')}\n`);
+    const stub = join(target, 'ssh');
+    writeFileSync(stub, `#!/usr/bin/env node
+const fs = require('fs');
+if (process.argv.includes('-G')) process.exit(1);
+const expected = ${payload.length};
+const chunks = [];
+let size = 0;
+const timer = setTimeout(() => {
+  fs.writeFileSync(${JSON.stringify(capture)}, Buffer.concat(chunks));
+  process.exit(2);
+}, 10000);
+process.stdin.on('data', (chunk) => {
+  chunks.push(chunk);
+  size += chunk.length;
+  if (size >= expected) {
+    clearTimeout(timer);
+    fs.writeFileSync(${JSON.stringify(capture)}, Buffer.concat(chunks));
+    process.exit(0);
+  }
+});
+`, { mode: 0o755 });
+    const child = spawn(process.execPath, [wrapperMjs, '--host', 'alpha', '--rc-dir', target], {
+      env: {
+        ...process.env,
+        PATH: `${target}:${process.env.PATH}`,
+        DSH_REMOTE_CONSOLE_DIR: target,
+        DSH_SSH_CONFIG: sshConfig,
+        DSH_RC_DRYRUN: '0',
+      },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let stderr = '';
+    let sent = false;
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+      if (!sent && stdout.includes('>> ssh')) {
+        sent = true;
+        child.stdin.write(payload);
+      }
+    });
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 15000);
+    const status = await new Promise((resolve) => child.once('close', resolve));
+    clearTimeout(timer);
+    assert.equal(status, 0, `${stdout}\n${stderr}`);
+    assert.deepEqual(readFileSync(capture), payload, '父进程 readline 不得吞掉或重排 ssh 的输入字节');
+  });
+
+  it('ssh 退出回菜单后恢复 readline，仍能读取下一条菜单指令', async () => {
+    const target = mkdtempSync(join(tmpdir(), 'dsh-rc-win-menu-'));
+    const stubDir = join(target, 'bin');
+    mkdirSync(stubDir, { recursive: true });
+    writeFileSync(join(stubDir, 'ssh'), '#!/bin/sh\ncase "$1" in\n  -G) exit 1 ;;\nesac\nexit 0\n', { mode: 0o755 });
+    const child = spawn(process.execPath, [wrapperMjs, '--rc-dir', target], {
+      env: {
+        ...process.env,
+        PATH: `${stubDir}:${process.env.PATH}`,
+        DSH_REMOTE_CONSOLE_DIR: target,
+        DSH_SSH_CONFIG: sshConfig,
+        DSH_RC_DRYRUN: '0',
+      },
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    let stdout = '';
+    let menus = 0;
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+      if (stdout.includes('输入序号连接')) {
+        menus += 1;
+        if (menus === 1) child.stdin.write('1\n');
+        else if (menus === 2) child.stdin.write('q\n');
+      }
+    });
+    const timer = setTimeout(() => child.kill('SIGKILL'), 15000);
+    const status = await new Promise((resolve) => child.once('close', resolve));
+    clearTimeout(timer);
+    assert.equal(status, 0, stdout);
+    assert.match(stdout, /回到远端选择/u);
+    assert.match(stdout, /已退出。/u);
+  });
 });
 
 describe('无 ControlMaster 时的通道选择', () => {

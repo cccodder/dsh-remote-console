@@ -153,6 +153,11 @@ rm -rf ~/.dsh-verify
 - rc1026：`listBundles({})` 后设置页正常识别 link 安装来源，不再误报「暂时读不到插件管理器」；实际请求返回 200 / `ok:true`，重新检查与设置保存均正常，console errors/warnings/exceptions 均为空。
 - 证据：`qa/dsh-remote-console/rc1025-dsh04-compat-report.md`、`rc1026-settings-update-check-report.md`；均有真实登录会话截图、连续录屏、帧映射与打码版。远端为本机 demo sshd，未外推到生产 OpenSSH、Windows 或深色主题。
 
+**Windows stdin 所有权（issue #99，main）：自动回归通过。**
+
+- `bin/dsh-ssh.mjs` 在 spawn 前 `readline.pause()` 并恢复 Raw Mode；仅当 ssh 退出且需要回到菜单时恢复 readline / Raw Mode。
+- `tests/windows.test.mjs` 17/17：包含约 104 KB 输入原样到达子进程、ssh 退出后下一条菜单指令可读取。真实 Windows conpty 未在本机覆盖，仍需 Windows 用户按 issue #99 的原始步骤复测。
+
 ## 已知无法在无 ssh 环境验证的点
 
 - 真实 `ssh` 的认证交互（密码、主机指纹、key passphrase）。
